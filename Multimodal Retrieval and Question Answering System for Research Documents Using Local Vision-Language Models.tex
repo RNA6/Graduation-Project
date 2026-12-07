@@ -101,6 +101,7 @@ Scientific research documents convey important data both in their written form a
   \acro{RCG}{representation compression via generation}
   \acro{RCR}{representation compression via retrieval}
   \acro{RRF}{Reciprocal Rank Fusion} 
+  \acro{SQL}{Structured Query Language}
   \acro{TQA}{text-only questions and answer} 
   \acro{VLM}{Vision Language Model}
   \acro{VQA}{visual questions and answer}
@@ -298,12 +299,12 @@ Sci2XML\cite{Benhaida2025Sci2XML} retrieves and enriches content (both textual a
 
 
 \subsection{Justifications of the Selected Approach}
-Based on the methodologies discussed in previous studies, we are proposing two pipelines to address challenges faced by previous research. Both pipelines support multimodal \ac{RAG} development, which enhances local models’ ability to retrieve relevant information from both text and visual content in research documents. Each proposed pipeline uses a slightly different approach to process and retrieve relevant information. The pipelines are shown in Figure~\ref{fig:RAG-pipelines-representation} and explained as follows:
+Based on the methodologies discussed in previous studies, we are proposing two pipelines to address challenges faced by previous research. Both pipelines support multimodal \ac{RAG} development, which enhances local models’ ability to retrieve relevant information from both text and visual content in research documents. Each proposed pipeline uses a slightly different approach to process and retrieve relevant information. The pipelines from \ac{PDF} upload to answer generation are shown in Figure~\ref{fig:RAG-pipelines-representation} and explained as follows:
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=1\textwidth]{RAG pipelines representation.png}
-\caption[Alternative and proposed \acs{RAG} pipelines representation]{Alternative and proposed \acs{RAG} pipelines representation.}
+\includegraphics[width=0.70\textwidth]{RAG pipelines representation.png}
+\caption[Alternative and proposed \acs{RAG} pipelines representation shows the pipelines from \ac{PDF} upload to answer generation]{Alternative and proposed \acs{RAG} pipelines representation shows the pipelines from \ac{PDF} upload to answer generation.}
 \label{fig:RAG-pipelines-representation}
 \end{figure}
 
@@ -324,9 +325,9 @@ Finally, at the local generation stage, all information and evidence relevant to
 The proposed multimodal \ac{RAG} pipeline is selected because it preserves the independence of textual and visual information during retrieval, and it only combines the results at the end of the retrieval process. Prepared context and original visual content are supplied to the local \ac{VLM} to generate the answers. On the other hand, the alternative multimodal \ac{RAG} pipeline simplifies the retrieval by relying on the conversion of visual content into descriptions before retrieval without independently retrieving the actual visuals. Moreover, only textual information and visuals descriptions are supplied to the local \ac{LLM}. As a result, the alternative multimodal \ac{RAG} pipeline may fail to retrieve visual content whose relevant information was not captured by the generated descriptions.
 
 \subsection{Discussion of Tools and Techniques to be Used}
-This project aims to integrate various technologies for document processing, visual understanding, search, and local language models to develop an \ac{AI}-based research documents database. The MinerU library \cite{opendatalab2026mineru} will be used to perform layout-aware \ac{PDF} parsing tasks, whereas PyMuPDF \cite{artifex2026pymupdf} will facilitate the handling of \ac{PDF} and page-level tasks like extraction and rendering of pages. Tesseract \ac{OCR} \cite{Smith2007AnOO} will perform the task of extracting text from scanned pages or images. To process visual information (images, figures, etc.), Qwen2.5-VL-7B-Instruct \cite{qwen2025qwen25vl} will be used to understand the information that cannot be comprehended using text extraction techniques alone. The use of visual information alongside textual content is also supported by multimodal document-processing approaches presented in \cite{Tanaka2025VDocRAGRG} and \cite{Zhai2026DualChannel}.\\
+This project aims to integrate various technologies for document processing, visual understanding, search, and local language models to develop an \ac{AI}-based research documents database. The MinerU library \cite{opendatalab2026mineru} will be used to perform layout-aware \ac{PDF} parsing tasks and facilitate the handling of \ac{PDF} and page-level tasks, such as extraction and rendering of pages. There is no need for a separate \ac{OCR} tool since MinerU has its own \ac{OCR} models to perform the task of extracting text from scanned pages or images. To process visual information (images, figures, etc.), Qwen2.5-VL-3B-Instruct \cite{qwen2025qwen25vl} will be used to understand the information that cannot be comprehended using text extraction techniques alone. The use of visual information alongside textual content is also supported by multimodal document-processing approaches presented in \cite{Tanaka2025VDocRAGRG} and \cite{Zhai2026DualChannel}.\\
 
-To perform information retrieval, the semantic embedding of the meaning of the content in the documents will be created by BGE-M3 \cite{Chen2024M3EmbeddingMM} and stored/retrieved via ChromaDB \cite{huber2026chroma}. The \ac{BM25} algorithm \cite{Robertson2009ThePR} will also be used in conjunction with semantic search in the case of exact keyword matching. The ColQwen2 model \cite{Faysse2024ColPaliED} is used to retrieve visuals independently. The outputs of the text and visual searches will be merged and ranked using the \ac{RRF} algorithm \cite{Cormack2009ReciprocalRF}, which is an algorithm and not an independent software tool. Finally, the most relevant information along with original visuals obtained from the retrieval process will be used as the context for Qwen2.5-VL-7B-Instruct \cite{qwen2025qwen25vl}, running locally on Ollama \cite{morgan2026ollama}, to generate output based on the research documents.
+To perform information retrieval, the semantic embedding of the meaning of the content in the documents will be created by BGE-M3 \cite{Chen2024M3EmbeddingMM} and stored/retrieved via ChromaDB \cite{huber2026chroma}. The \ac{BM25} algorithm \cite{Robertson2009ThePR} will also be used in conjunction with semantic search in the case of exact keyword matching. All structured data, including document metadata, extracted document elements, text chunks, visual descriptions, user questions, and retrieved results, will be stored in a local SQLite database and managed using \ac{SQL}. The Qwen2.5-VL-3B-Instruct \cite{qwen2025qwen25vl} will be used to retrieve visuals independently by ranking them against the user question. The outputs of the text and visual searches will be merged and ranked using the \ac{RRF} algorithm \cite{Cormack2009ReciprocalRF}, which is an algorithm and not an independent software tool. Finally, the most relevant information along with original visuals obtained from the retrieval process will be used as the context for Qwen2.5-VL-3B-Instruct \cite{qwen2025qwen25vl}, running locally on Ollama \cite{morgan2026ollama}, to generate output based on the research documents.
 
 \subsection{Evaluation Strategy}
 The system operates through two main components: content retrieval and answer generation; therefore, it requires a two-stage evaluation. The first stage is the retrieval evaluation stage, which includes the evaluation of retrieved content relevant to the user question. The second stage is the answer evaluation stage, which focuses on the evaluation of answers generated by the \ac{VLM} supplied with retrieved content. The following parts explain each evaluation stage with its selected metrics.
@@ -490,14 +491,14 @@ Second, the question-answering operation is presented as another workflow, as sh
 
 \begin{subfigure}[b]{0.45\textwidth}
 \centering
-\includegraphics[width=1\textwidth]{Document Processing Workflow.png}
+\includegraphics[width=0.558\textwidth]{Document Processing Workflow.png}
 \caption[Document Processing Workflow]{Document Processing Workflow.}
 \label{fig:document-processing-workflow}
 \end{subfigure}
 \hfill
 \begin{subfigure}[b]{0.45\textwidth}
 \centering
-\includegraphics[width=1\textwidth]{Question Answering Workflow.png}
+\includegraphics[width=0.75\textwidth]{Question Answering Workflow.png}
 \caption[Question-Answering Workflow]{Question-Answering Workflow.}
 \label{fig:question-answering-workflow}
 \end{subfigure}
