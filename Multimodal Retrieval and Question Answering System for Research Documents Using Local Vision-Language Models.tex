@@ -540,6 +540,40 @@ The \texttt{QUESTION} entity records user queries in natural language along with
 \section{Technical Development Plan}
 \subsection{Comparison of Alternative Solutions}
 \subsection{Details of Tools, Programming Languages, and Platforms Used.}
+This section lists the tools, programming languages, and platforms used to develop the proposed system, as summarized in Table~\ref{tab:tools}. The selection follows the software requirements and the design choices discussed in the previous sections, with all components running locally to preserve document privacy.
+
+\begin{longtable}{|p{0.20\textwidth}|p{0.44\textwidth}|p{0.24\textwidth}|}
+\caption[Tools and technologies used in the project]{Tools and technologies used in the project.}
+\label{tab:tools}\\
+\hline
+\textbf{Tool} & \textbf{Purpose} & \textbf{Project Stage} \\ \hline
+\endfirsthead
+\hline
+\textbf{Tool} & \textbf{Purpose} & \textbf{Project Stage} \\ \hline
+\endhead
+\rowcolor{gray!15}\multicolumn{3}{|l|}{\textbf{Programming Languages}} \\ \hline
+Python & Primary backend language that integrates document-processing libraries, retrieval techniques, and AI models. & Backend \\ \hline
+HTML, CSS, and JavaScript & Implement the front end of the web interface for uploading, viewing, and chatting with documents. & Web interface \\ \hline
+PHP & Connects the web front end with the Python backend. & Web interface \\ \hline
+\rowcolor{gray!15}\multicolumn{3}{|l|}{\textbf{Document Processing}} \\ \hline
+MinerU & Layout-aware \ac{PDF} parsing that extracts text, tables, and figures with their coordinates. & Document parsing \\ \hline
+PyMuPDF (v1.28.2) & \ac{PDF} handling and page-level extraction and rendering. & Document parsing \\ \hline
+\rowcolor{gray!15}\multicolumn{3}{|l|}{\textbf{Models \& Datasets}} \\ \hline
+Qwen2.5-VL-3B-Instruct & Generates descriptions of figures and tables, and generates answers from the retrieved text and visual evidence. & Processing and generation \\ \hline
+SciMDR dataset & Dataset used to fine-tune the local model for scientific multimodal question answering. & Fine-tuning \\ \hline
+Ollama (v0.5.4) & Runs the local \ac{VLM} without cloud services. & Generation \\ \hline
+BGE-M3 & Generates semantic embeddings for text chunks and visual descriptions. & Indexing and retrieval \\ \hline
+ColQwen2 & Generates visual embeddings and retrieves figures and charts independently of text. & Indexing and retrieval \\ \hline
+\rowcolor{gray!15}\multicolumn{3}{|l|}{\textbf{Retrieval and Storage}} \\ \hline
+ChromaDB (v1.5.9) & Stores and retrieves the vector embeddings locally. & Indexing and retrieval \\ \hline
+\ac{BM25} & Keyword-based retrieval used alongside semantic search. & Text retrieval \\ \hline
+\ac{RRF} & Algorithm that fuses the ranked text and visual results into a single ranking. & Retrieval fusion \\ \hline
+\rowcolor{gray!15}\multicolumn{3}{|l|}{\textbf{Development Environment}} \\ \hline
+Visual Studio Code & Code editor and LaTeX editing environment for the project and the report. & Development \\ \hline
+Git and GitHub & Version control and team collaboration through branches and pull requests. & Development \\ \hline
+\end{longtable}
+
+After the models and dependencies are installed, the system operates without an internet connection, and the system runs on a local machine with a modern multi-core processor (Intel Core i7, AMD Ryzen 7, or similar), a \ac{GPU} with at least 8 to 12 GB of VRAM, and at least 100 GB of SSD storage, as specified in the hardware requirements.
 
 \cleardoublepage
 \section{Project Timeline}
