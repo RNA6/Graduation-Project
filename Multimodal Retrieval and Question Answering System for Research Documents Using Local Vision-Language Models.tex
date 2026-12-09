@@ -207,9 +207,9 @@ The system was evaluated using accuracy, Recall@5, fidelity, and average respons
 \label{fig:LR_baseline_comparison}
 \end{figure}
 
-Hi2 \cite{Gangadhara2025BMATRAG}
+Gangadhara et al. \cite{Gangadhara2025BMATRAG} (2025) developed BMATRAG, a privacy-preserving multimodal \ac{RAG} frame-work fully deployed on local hardware with Ollama for the protection of sensitive biomaterials research data. The methodology utilizes local multimodal \acp{LLM} to generate descriptive summaries for images and tables, along with a hybrid retrieval method combining semantic and keyword search, fused via \ac{RRF} and reranked using the BGE model. To assess the system, the authors created BMATQA, a domain-specific \ac{QA} benchmark consisting of 1,080 diverse question-and-answer pairs generated through a hybrid automated and human-in-the-loop process. BMATRAG was evaluated using the RAGAS framework, which showed strong retrieval capabilities with context precision and recall scores up to 0.95 and 0.98 respectively, and an answer correctness of 0.58 to 0.62. Results confirm that a fully local multimodal pipeline can synthesize domain-specific knowledge effectively and securely without depending on cloud services.\\
 
-Benhaida et al.\cite{Benhaida2025Sci2XML} (2025) proposed Sci2XML – a proof-of-concept pipeline for extraction, classification, and enrichment of textual and visual contents of scientific PDF documents to facilitate multimodal retrieval-augmented generation. The pipeline employs GROBID for detecting document structures and their conversion into TEI-XML, whereas a visual region classifier directs the content to appropriate parsers. It was evaluated on 20 research papers, 3,000 question-answer pairs of ChartQA dataset and 100 cropped equations; the visual region classifier was trained on about 15,000 labeled research papers. Sci2XML employs DenseNet-169 for visual region classification, PdfPlumber for tables, UniChart for charts, Sumen for formulas, and Moondream for figure captions. The authors reported 85.24\% accuracy of table extraction, over 75\% accuracy on ChartQA dataset, 93\% accuracy of formulas recognition by exact match, and 96\% macro-F1 of visual regions classification. On average, it takes approximately 25 seconds to process a ten pages long paper. The limitations of the model proposed by the authors include missed or difficult figures, the necessity to employ OCR for image-based tables, occasional hallucinations of chart summaries, fragmented inline formulas, and low processing speed. 
+Benhaida et al.\cite{Benhaida2025Sci2XML} (2025) proposed Sci2XML – a proof-of-concept pipeline for extraction, classification, and enrichment of textual and visual contents of scientific PDF documents to facilitate multimodal retrieval-augmented generation. The pipeline employs GROBID for detecting document structures and their conversion into TEI-XML, whereas a visual region classifier directs the content to appropriate parsers. It was evaluated on 20 research papers, 3,000 question-answer pairs of ChartQA dataset and 100 cropped equations; the visual region classifier was trained on about 15,000 labeled research papers. Sci2XML employs DenseNet-169 for visual region classification, PdfPlumber for tables, UniChart for charts, Sumen for formulas, and Moondream for figure captions. The authors reported 85.24\% accuracy of table extraction, over 75\% accuracy on ChartQA dataset, 93\% accuracy of formulas recognition by exact match, and 96\% macro-F1 of visual regions classification. On average, it takes approximately 25 seconds to process a ten pages long paper. The limitations of the model proposed by the authors include missed or difficult figures, the necessity to employ OCR for image-based tables, occasional hallucinations of chart summaries, fragmented inline formulas, and low processing speed. \\
 
 Chen et al. \cite{Chen2026SciMDRAS} (2026) introduced SciMDR, which is a \ac{QA} dataset designed to train models for understanding multimodal content within research documents, such as text, figures, and tables. It consists of 304,461 \ac{QA} pairs derived from approximately 20,000 research papers; the \ac{QA} pairs are divided into three types: \ac{TQA} pairs, vision-only QA pairs (\ac{VQA}), and \ac{MQA} pairs that require information from both text and visuals. The dataset was constructed in two stages. First, research papers were parsed with MinerU2.5 \ac{OCR} to extract text, captions, figures, and tables. The text information was then fed to GPT-5.1 to extract discrete claims from the text. These claims were used to guide the generation of questions. By supplying the claims, the model generates questions whose answers correspond to the provided claims. Then, claims with their associated visuals are used to generate \ac{MQA} pairs, while text-only claims are used to generate \ac{TQA} pairs. \ac{VQA} pairs are generated separately by providing visual information to the model.\\
 
@@ -241,9 +241,9 @@ and semantic search) &
         Accuracy of 87.9\% and Recall@5 of 85.2\% \\
         \hline
         \textbf{N. Gangadhara et al.} &
-        method &
-        dataset &
-        performance \\
+        Local multimodal \ac{RAG} (Ollama), hybrid search with \ac{RRF}, BGE reranking &
+        BMATQA (1,080 \ac{QA} pairs) &
+        Context precision of 0.78--0.95, context recall of 0.91--0.98, and answer correctness of 0.58--0.62 \\
         \hline
         \textbf{Y. Benhaida et al.} &
         GROBID parsing, specialized multimodal extraction, TEI XML &
@@ -508,6 +508,19 @@ Second, the question-answering operation is presented as another workflow, as sh
 \end{figure}
 
 \subsubsection{Activity Diagram of the System Processes}
+The activity diagram in Figure~\ref{fig:Activity-Diagram} of the system processes extends the flowchart in Figure~\ref{fig:system-flowcharts} by showing which system component performs each activity. The diagram is divided into five swimlanes: the user, the web-based client, the backend server, the local data storage, and the local \ac{VLM}. The workflow starts when the user uploads a research document through the web-based client. The backend server checks that the file is a valid \ac{PDF}; otherwise, an error message is displayed to the user. A valid file is saved in the local data storage together with a document record whose status is set to processing. The backend server then parses the document and extracts its elements, applying \ac{OCR} to scanned pages. If parsing fails, the document status is set to failed and an error message is returned to the user.\\
+
+After successful parsing, the text elements are split into chunks using layout-aware chunking and indexed using semantic embeddings and the \ac{BM25} index. If visual elements were extracted, the workflow splits into two parallel paths: the local \ac{VLM} generates a summary and a detailed description of each visual, which are then indexed, while visual embeddings are generated independently using ColQwen2.\\
+
+Both paths are joined before the results are stored, so finally, the extracted elements, chunks, descriptions, and index references are saved in the local data storage, the document status is updated to indexed, and the web-based client displays the document as ready for question answering.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\textwidth]{Activity-Diagram.png}
+\caption[Activity diagram of the System Processes]{Activity diagram of the System Processes.}
+\label{fig:Activity-Diagram}
+\end{figure}
+
 \subsubsection{Question-Answering Sequence Diagram}
 The question-answering sequence diagram shown in Figure~\ref{fig:QA sequence diagram} presents a detailed view of system interactions and flow of requests and responses in the question-answering process, assuming the research document already uploaded and processed previously. The process starts when the user submits a question, selects documents to search in, and requests an answer. Then, the web-based interface, called the web-based client, receives the request and sends the question request to the backend \ac{API}, which forwards the request to the application layer. The application layer coordinates the workflow of system operations. It starts by requesting the multimodal retrieval from the multimodal retriever.
 
