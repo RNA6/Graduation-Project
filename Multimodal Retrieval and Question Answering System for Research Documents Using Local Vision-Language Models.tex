@@ -286,10 +286,10 @@ The dual-channel multimodal \ac{RAG} system \cite{Zhai2026DualChannel} uses stat
 
 \textbf{Proposed strategy:} To keep ideas connected and prevent context loss, the system replaces fixed-size text chunks with layout-aware chunking. It reads the document’s structure and splits the text into meaningful units, such as paragraphs, sections, or blocks, based on how the document is organized. This ensures that each chunk retains coherent thoughts and does not mix unrelated parts.
 
-\subsubsection{Challenge 4: }
+\subsubsection{Challenge 4: Moderate Answer Correctness in Base Local Multimodal Models}
+Recent locally deployed multimodal \ac{RAG} frameworks, such as BMATRAG \cite{Gangadhara2025BMATRAG}, successfully address data privacy by running models like Qwen2.5-VL locally. However, their evaluation reveals a significant gap: while retrieval metrics (context precision and recall) are high, the answer correctness scores remain moderate ranging from 0.58 to 0.62, and this indicates that zero-shot or base open-source models, even when quantized, struggle with the nuanced reasoning and factual precision required for complex scientific queries.\\
 
-
-\textbf{Proposed strategy:} 
+\textbf{Proposed strategy:} In an effort to overcome this limitation, the proposed system will not rely only on base models. Instead, it will fine-tune a more competent local \ac{VLM} (Qwen2.5-VL-3B-Instruct) with a dedicated scientific multimodal dataset (SciMDR). This domain-specific fine-tuning will significantly improve a model's reasoning and factual alignment, while achieving high answer correctness and still enjoying the privacy benefits of local deployment.
 
 \subsubsection{Challenge 5: }
 Sci2XML\cite{Benhaida2025Sci2XML} retrieves and enriches content (both textual and non-textual) from scientific PDF documents in the form of a unified XML format that will be used later for multimodal RAG models. Nevertheless, according to the paper, there are still several problems related to cross-modal representation and alignment. Moreover, visual search is not as advanced as text search and may even need a different index or a combination of different search results. Consequently, multimodal question-answering poses certain difficulties related to finding and ranking relevant evidence.
